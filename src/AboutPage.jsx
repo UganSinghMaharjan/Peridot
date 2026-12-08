@@ -1,10 +1,9 @@
 import { FaWhatsapp } from "react-icons/fa";
 import { HiOutlineSparkles, HiOutlineShieldCheck } from "react-icons/hi2";
 import { GiPerfumeBottle } from "react-icons/gi";
-import aboutImg from "./assets/about.png";
-import manasluImg from "./assets/manaslu.jpeg";
-import mayurImg from "./assets/Mayur.jpeg";
-import durbarImg from "./assets/durbar.png";
+import aboutImg from "./assets/about.jpg";
+import { useSiteData } from "./lib/SiteData.jsx";
+import { whatsappLink } from "./lib/contact.js";
 
 const signatureFragrances = [
   {
@@ -12,7 +11,7 @@ const signatureFragrances = [
     name: "Manaslu",
     tagline: "The Spirit of the Mountain",
     notes: "Bergamot • Blackcurrant • Birch • Ambergris",
-    image: manasluImg,
+    image: "/images/products/manaslu.jpg",
     badge: "Alpine Fresh & Woody",
     desc: "A brisk ascent into Himalayan crispness. Opens with sharp citrus and fruit before deepening into cool birch smoke and mountain cedar.",
   },
@@ -21,7 +20,7 @@ const signatureFragrances = [
     name: "Mayur",
     tagline: "The Regal Majesty",
     notes: "Plum • Saffron • Turkish Rose • Dark Oud",
-    image: mayurImg,
+    image: "/images/products/mayur.jpg",
     badge: "Velvety Floral & Amber Oud",
     desc: "An opulent expression inspired by the sacred peacock. Rich, alluring dark fruits and velvety florals resting upon a foundation of regal oud.",
   },
@@ -30,7 +29,7 @@ const signatureFragrances = [
     name: "Durbar",
     tagline: "The Royal Court Heritage",
     notes: "Tobacco Leaf • Aged Leather • Sandalwood • Spices",
-    image: durbarImg,
+    image: "/images/products/durbar.jpg",
     badge: "Smoky Leather & Royal Woods",
     desc: "Evoking the carved wooden palace halls and timeless nobility of Kathmandu. Deep leather, warm spices, and noble sandalwood.",
   },
@@ -55,6 +54,7 @@ const pillars = [
 ];
 
 function AboutPage({ onNavigate }) {
+  const { settings } = useSiteData();
   return (
     <div className="min-h-screen bg-bg text-box-light py-10 sm:py-16">
       <div className="mx-auto max-w-screen-2xl px-6 sm:px-10">
@@ -258,7 +258,7 @@ function AboutPage({ onNavigate }) {
               Contact Fragrance Concierge
             </button>
             <a
-              href="https://wa.me/9779708050674"
+              href={whatsappLink(settings.whatsappNumber)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 rounded-lg bg-enquiry hover:bg-[#20ba59] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-[#0b221d] transition-colors shadow-md"

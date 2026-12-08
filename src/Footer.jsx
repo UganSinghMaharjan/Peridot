@@ -1,6 +1,7 @@
 import footerLogo from "./assets/footerlogo.png";
 import { FaInstagram, FaTiktok } from "react-icons/fa";
 import { CiFacebook } from "react-icons/ci";
+import { useSiteData } from "./lib/SiteData.jsx";
 
 const links = [
   { label: "Home", page: "home", href: "/" },
@@ -12,6 +13,7 @@ const links = [
 const year = new Date().getFullYear();
 
 function Footer({ onNavigate }) {
+  const { settings } = useSiteData();
   const handleLinkClick = (e, page, hash) => {
     if (onNavigate) {
       e.preventDefault();
@@ -53,7 +55,7 @@ function Footer({ onNavigate }) {
                 <a
                   href={href}
                   onClick={(e) => handleLinkClick(e, page, hash)}
-                  className="transition-colors hover:text-amber-300"
+                  className="inline-block py-2 transition-colors hover:text-amber-300"
                 >
                   {label}
                 </a>
@@ -67,33 +69,24 @@ function Footer({ onNavigate }) {
             Contact with us
           </h2>
           <div className="flex flex-row items-center gap-4 text-box-light/70">
-            <a
-              href="https://www.instagram.com/peridot.np/"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Instagram"
-              className="transition-colors hover:text-amber-400"
-            >
-              <FaInstagram className="text-2xl" />
-            </a>
-            <a
-              href="https://www.facebook.com/peridotbylwe"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Facebook"
-              className="transition-colors hover:text-amber-400"
-            >
-              <CiFacebook className="text-2xl" />
-            </a>
-            <a
-              href="https://www.tiktok.com/@peridot.np?_r=1&_t=ZS-9AURJno6h9g"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="TikTok"
-              className="transition-colors hover:text-amber-400"
-            >
-              <FaTiktok className="text-2xl" />
-            </a>
+            {[
+              { url: settings.instagramUrl, label: "Instagram", Icon: FaInstagram },
+              { url: settings.facebookUrl, label: "Facebook", Icon: CiFacebook },
+              { url: settings.tiktokUrl, label: "TikTok", Icon: FaTiktok },
+            ]
+              .filter(({ url }) => url)
+              .map(({ url, label, Icon }) => (
+                <a
+                  key={label}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="-m-2 p-2 transition-colors hover:text-amber-400"
+                >
+                  <Icon className="text-2xl" />
+                </a>
+              ))}
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import heroImg from "./assets/hero.png";
+import heroImg from "./assets/hero.jpg";
 
 function Hero() {
   return (
@@ -6,10 +6,14 @@ function Hero() {
       id="home"
       className="relative h-screen w-full overflow-hidden mb-5"
     >
+      <h1 className="sr-only">
+        Peridot by LWE — Luxury Extrait de Parfum from Nepal
+      </h1>
+
       {/* Full-bleed hero image */}
       <img
         src={heroImg}
-        alt="Periidot — Durbar, Mayur & Manaslu fragrances"
+        alt="Peridot by LWE perfume bottles in a Nepali heritage square"
         className="absolute inset-0 h-full w-full object-cover object-center"
         loading="eager"
         fetchpriority="high"

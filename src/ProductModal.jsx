@@ -1,11 +1,14 @@
 import { useEffect } from "react";
 import { FaWhatsapp } from "react-icons/fa";
 import { HiOutlineTruck, HiXMark } from "react-icons/hi2";
-import { productsData } from "./productsData.js";
+import { useSiteData } from "./lib/SiteData.jsx";
+import { whatsappLink } from "./lib/contact.js";
 
 function ProductModal({ isOpen, productKey, onClose, onNavigateToPage }) {
-  const currentKey = productKey ? productKey.toLowerCase() : "manaslu";
-  const product = productsData[currentKey] || productsData.manaslu;
+  const { products, settings } = useSiteData();
+  const currentKey = productKey ? productKey.toLowerCase() : "";
+  const product =
+    products.find((p) => p.slug === currentKey) || products[0] || null;
 
   // Handle ESC key to close
   useEffect(() => {
@@ -28,7 +31,7 @@ function ProductModal({ isOpen, productKey, onClose, onNavigateToPage }) {
     };
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !product) return null;
 
   return (
     <div
@@ -188,9 +191,10 @@ function ProductModal({ isOpen, productKey, onClose, onNavigateToPage }) {
 
                 {/* WhatsApp Button */}
                 <a
-                  href={`https://wa.me/9779708050674?text=${encodeURIComponent(
-                    `Hello Peridot! I would like to inquire and order the ${product.name} Extrait de Parfum.`
-                  )}`}
+                  href={whatsappLink(
+                    settings.whatsappNumber,
+                    `Hello Peridot! I would like to inquire and order the ${product.name} Extrait de Parfum.`,
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-enquiry hover:bg-[#20ba59] px-6 py-3.5 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0b221d] transition-all duration-300 shadow-md hover:shadow-xl"

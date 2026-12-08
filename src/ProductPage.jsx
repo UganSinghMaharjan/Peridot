@@ -1,16 +1,21 @@
 import { useEffect } from "react";
 import { FaWhatsapp } from "react-icons/fa";
 import { HiOutlineTruck, HiArrowLeft } from "react-icons/hi2";
-import { productsData, productKeys } from "./productsData.js";
+import { useSiteData } from "./lib/SiteData.jsx";
+import { whatsappLink } from "./lib/contact.js";
 import Assistance from "./Assistance";
 
-function ProductPage({ productKey = "manaslu", onNavigate }) {
-  const currentKey = productKey ? productKey.toLowerCase() : "manaslu";
-  const product = productsData[currentKey] || productsData.manaslu;
+function ProductPage({ productKey, onNavigate }) {
+  const { products, settings } = useSiteData();
+  const currentKey = productKey ? productKey.toLowerCase() : "";
+  const product =
+    products.find((p) => p.slug === currentKey) || products[0] || null;
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [currentKey]);
+
+  if (!product) return null;
 
   return (
     <div className="py-8 sm:py-12">
@@ -20,36 +25,12 @@ function ProductPage({ productKey = "manaslu", onNavigate }) {
           <button
             type="button"
             onClick={() => onNavigate && onNavigate("home")}
-            className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-box-light/70 hover:text-amber-400 transition-colors"
+            className="inline-flex items-center gap-2 py-2 text-xs font-semibold uppercase tracking-widest text-box-light/70 hover:text-amber-400 transition-colors"
           >
             <HiArrowLeft className="text-sm" />
             <span>Back to Home</span>
           </button>
 
-          {/* Fragrance Switcher */}
-          {/* <div className="flex items-center gap-2.5">
-            <span className="text-xs uppercase tracking-wider text-box-light/50 hidden md:inline">
-              Fragrances:
-            </span>
-            {productKeys.map((key) => {
-              const item = productsData[key];
-              const isActive = key === currentKey;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => onNavigate && onNavigate(key)}
-                  className={`rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-wider transition-all duration-300 ${
-                    isActive
-                      ? "bg-amber-400 text-[#0b221d] shadow-lg font-bold"
-                      : "bg-box-dark text-box-light/70 border border-white/10 hover:border-amber-400 hover:text-amber-300"
-                  }`}
-                >
-                  {item.name}
-                </button>
-              );
-            })}
-          </div> */}
         </div>
 
         {/* Page Title */}
@@ -176,9 +157,10 @@ function ProductPage({ productKey = "manaslu", onNavigate }) {
 
                 {/* WhatsApp Button */}
                 <a
-                  href={`https://wa.me/9779708050674?text=${encodeURIComponent(
+                  href={whatsappLink(
+                    settings.whatsappNumber,
                     `Hello Peridot! I would like to inquire and order the ${product.name} Extrait de Parfum.`,
-                  )}`}
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-enquiry hover:bg-[#20ba59] px-6 py-4 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0b221d] transition-all duration-300 shadow-md hover:shadow-xl"
@@ -244,21 +226,21 @@ function ProductPage({ productKey = "manaslu", onNavigate }) {
           <button
             type="button"
             onClick={() => onNavigate && onNavigate("home")}
-            className="text-xs font-semibold uppercase tracking-wider text-box-light/60 hover:text-amber-300 transition-colors"
+            className="py-2 text-xs font-semibold uppercase tracking-wider text-box-light/60 hover:text-amber-300 transition-colors"
           >
             ← View All Fragrances
           </button>
-          <div className="flex gap-4">
-            {productKeys
-              .filter((k) => k !== currentKey)
-              .map((k) => (
+          <div className="flex flex-wrap justify-end gap-4">
+            {products
+              .filter((p) => p.slug !== currentKey)
+              .map((p) => (
                 <button
-                  key={k}
+                  key={p.slug}
                   type="button"
-                  onClick={() => onNavigate && onNavigate(k)}
-                  className="text-xs font-semibold uppercase tracking-wider text-amber-400 hover:text-amber-300 transition-colors"
+                  onClick={() => onNavigate && onNavigate(p.slug)}
+                  className="py-2 text-xs font-semibold uppercase tracking-wider text-amber-400 hover:text-amber-300 transition-colors"
                 >
-                  Explore {productsData[k].name} →
+                  Explore {p.name} →
                 </button>
               ))}
           </div>

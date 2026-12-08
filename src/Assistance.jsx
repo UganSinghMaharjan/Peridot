@@ -1,6 +1,9 @@
 import { FaWhatsapp, FaEnvelope } from "react-icons/fa";
+import { useSiteData } from "./lib/SiteData.jsx";
+import { formatWhatsapp, whatsappLink } from "./lib/contact.js";
 
 function Assistance() {
+  const { settings } = useSiteData();
   return (
     <section id="contact" className="py-12">
       <div className="mx-auto max-w-screen-2xl px-6 sm:px-10">
@@ -20,21 +23,21 @@ function Assistance() {
 
           <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-5">
             <a
-              href="https://wa.me/9779708050674"
+              href={whatsappLink(settings.whatsappNumber)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2.5 rounded-lg bg-price-box px-5 py-3 text-xs font-medium uppercase tracking-wider text-box-light transition-all duration-300 hover:bg-[#125843] hover:text-amber-300"
             >
               <FaWhatsapp className="text-base text-amber-400" />
-              <span>WHATSAPP: +977 9708050674</span>
+              <span>WHATSAPP: {formatWhatsapp(settings.whatsappNumber)}</span>
             </a>
 
             <a
-              href="mailto:peridotbylwe.work@gmail.com"
+              href={`mailto:${settings.email}`}
               className="inline-flex items-center gap-2.5 rounded-lg bg-price-box px-5 py-3 text-xs font-medium uppercase tracking-wider text-box-light transition-all duration-300 hover:bg-[#125843] hover:text-amber-300"
             >
               <FaEnvelope className="text-base text-amber-400" />
-              <span>EMAIL: peridotbylwe.work@gmail.com</span>
+              <span>EMAIL: {settings.email}</span>
             </a>
           </div>
         </div>

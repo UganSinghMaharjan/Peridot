@@ -1,32 +1,7 @@
-import manasluImg from "./assets/manaslu.jpeg";
-import mayurImg from "./assets/Mayur.jpeg";
-import durbarImg from "./assets/durbar.png";
-
-const products = [
-  {
-    name: "Manaslu",
-    tagline: "A Scent of Quiet Strength.",
-    img: manasluImg,
-    alt: "Manaslu fragrance — snowy mountain backdrop",
-    href: "#manaslu",
-  },
-  {
-    name: "Mayur",
-    tagline: "A Scent of Expression.",
-    img: mayurImg,
-    alt: "Mayur fragrance — peacock by the water",
-    href: "#mayur",
-  },
-  {
-    name: "Durbar",
-    tagline: "The Scent of Heritage & Embers",
-    img: durbarImg,
-    alt: "Durbar fragrance — Nepali heritage square",
-    href: "#durbar",
-  },
-];
+import { useSiteData } from "./lib/SiteData.jsx";
 
 function Products({ onOpenModal }) {
+  const { products } = useSiteData();
   return (
     <section id="products" className="py-12">
       <div className="mx-auto max-w-screen-2xl px-6 sm:px-10">
@@ -37,20 +12,19 @@ function Products({ onOpenModal }) {
 
         {/* Cards grid */}
         <div className="grid gap-5 grid-cols-1 sm:grid-cols-3">
-          {products.map(({ name, tagline, img, alt }) => {
-            const key = name.toLowerCase();
+          {products.map(({ slug, name, tagline, mainImg }) => {
             return (
               <button
-                key={name}
+                key={slug}
                 type="button"
-                onClick={() => onOpenModal && onOpenModal(key)}
+                onClick={() => onOpenModal && onOpenModal(slug)}
                 className="group relative overflow-hidden rounded-xl text-left transition-all duration-500 hover:shadow-2xl hover:scale-[1.01] cursor-pointer"
                 style={{ aspectRatio: "1/1" }}
               >
                 {/* Product image */}
                 <img
-                  src={img}
-                  alt={alt}
+                  src={mainImg}
+                  alt={`${name} fragrance`}
                   className="absolute inset-0 h-full w-full object-cover object-top sm:object-center transition-transform duration-700 group-hover:scale-105"
                   loading="lazy"
                 />

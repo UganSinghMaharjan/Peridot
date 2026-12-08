@@ -7,6 +7,9 @@ import {
   FaMapMarkerAlt,
 } from "react-icons/fa";
 import { CiFacebook } from "react-icons/ci";
+import { useSiteData } from "./lib/SiteData.jsx";
+import { backendConfigured, submitEnquiry } from "./lib/rest.js";
+import { formatWhatsapp, whatsappLink } from "./lib/contact.js";
 import {
   HiOutlineClock,
   HiOutlineTruck,
@@ -42,14 +45,32 @@ function ContactPage({ onNavigate }) {
   });
   const [openFaq, setOpenFaq] = useState(null);
 
-  const handleWhatsAppSend = () => {
+  const { products, settings } = useSiteData();
+  const [sent, setSent] = useState(false);
+
+  const interestOptions = [
+    "Undecided / Recommendation",
+    ...products.map((p) => `${p.name} Extrait de Parfum`),
+    "Sample Discovery Sprays",
+    "Corporate / Bespoke Wedding Gifting",
+    "Order Status Inquiry",
+  ];
+
+  const handleWhatsAppSend = (e) => {
+    e.preventDefault();
     const text = `Hello Peridot! My name is ${formData.name || "a client"}.
 I am interested in: ${formData.productInterest}.
 ${formData.message ? `Message: ${formData.message}` : "I would like to inquire about your fragrances."}`;
-    window.open(
-      `https://wa.me/9779708050674?text=${encodeURIComponent(text)}`,
-      "_blank",
-    );
+
+    // Save a copy for the admin. Not awaited, so the browser still lets
+    // WhatsApp open in a new tab (popups must follow the click directly).
+    if (backendConfigured) {
+      submitEnquiry(formData).catch((err) =>
+        console.warn("Enquiry not saved:", err.message),
+      );
+    }
+    setSent(true);
+    window.open(whatsappLink(settings.whatsappNumber, text), "_blank", "noopener");
   };
 
   return (
@@ -106,11 +127,11 @@ ${formData.message ? `Message: ${formData.message}` : "I would like to inquire a
                 recommendations, and delivery updates.
               </p>
               <p className="text-sm font-semibold text-white mb-6">
-                +977 9708050674
+                {formatWhatsapp(settings.whatsappNumber)}
               </p>
             </div>
             <a
-              href="https://wa.me/9779708050674"
+              href={whatsappLink(settings.whatsappNumber)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-enquiry hover:bg-[#20ba59] px-5 py-3 text-xs font-bold uppercase tracking-wider text-[#0b221d] transition-colors shadow-md"
@@ -137,11 +158,11 @@ ${formData.message ? `Message: ${formData.message}` : "I would like to inquire a
                 inquiries, and detailed consultations.
               </p>
               <p className="text-xs sm:text-sm font-semibold text-white break-all mb-6">
-                peridotbylwe.work@gmail.com
+                {settings.email}
               </p>
             </div>
             <a
-              href="mailto:peridotbylwe.work@gmail.com"
+              href={`mailto:${settings.email}`}
               className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-price-box hover:bg-[#125843] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-box-light hover:text-amber-300 transition-colors"
             >
               <FaEnvelope className="text-sm text-amber-400" />
@@ -159,15 +180,15 @@ ${formData.message ? `Message: ${formData.message}` : "I would like to inquire a
                 Atelier Location
               </p>
               <h2 className="font-heading text-2xl font-semibold text-white mb-2">
-                Lalitpur, Nepal
+                {settings.locationTitle}
               </h2>
               <p className="text-xs sm:text-sm text-box-light/70 mb-2 leading-relaxed">
-                Pulchowk, Lalitpur, Kathmandu Valley, Nepal
+                {settings.address}
               </p>
               <div className="space-y-1 text-xs text-box-light/60 mb-6">
                 <div className="flex items-center gap-1.5">
                   <HiOutlineClock className="text-amber-400" />
-                  <span>Sunday – Friday: 10:00 AM – 7:00 PM NPT</span>
+                  <span>{settings.hours}</span>
                 </div>
                 <div>Private consultations available upon request.</div>
               </div>
@@ -176,7 +197,7 @@ ${formData.message ? `Message: ${formData.message}` : "I would like to inquire a
               <span>Follow Our Atelier:</span>
               <div className="flex gap-3 text-sm text-box-light/80">
                 <a
-                  href="https://www.instagram.com/peridot.np/"
+                  href={settings.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-amber-400 transition-colors"
@@ -185,7 +206,7 @@ ${formData.message ? `Message: ${formData.message}` : "I would like to inquire a
                   <FaInstagram />
                 </a>
                 <a
-                  href="https://www.facebook.com/peridotbylwe"
+                  href={settings.facebookUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-amber-400 transition-colors"
@@ -194,7 +215,7 @@ ${formData.message ? `Message: ${formData.message}` : "I would like to inquire a
                   <CiFacebook className="text-base" />
                 </a>
                 <a
-                  href="https://www.tiktok.com/@peridot.np?_r=1&_t=ZS-9AURJno6h9g"
+                  href={settings.tiktokUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-amber-400 transition-colors"
@@ -218,13 +239,14 @@ ${formData.message ? `Message: ${formData.message}` : "I would like to inquire a
               How May We Assist You?
             </h2>
 
-            <form className="space-y-5">
+            <form className="space-y-5" onSubmit={handleWhatsAppSend}>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-xs font-medium uppercase tracking-wider text-box-light/80 mb-2">
+                  <label htmlFor="enquiry-name" className="block text-xs font-medium uppercase tracking-wider text-box-light/80 mb-2">
                     Full Name *
                   </label>
                   <input
+                    id="enquiry-name"
                     type="text"
                     required
                     placeholder="e.g. Aarav Sharma"
@@ -236,10 +258,11 @@ ${formData.message ? `Message: ${formData.message}` : "I would like to inquire a
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium uppercase tracking-wider text-box-light/80 mb-2">
+                  <label htmlFor="enquiry-phone" className="block text-xs font-medium uppercase tracking-wider text-box-light/80 mb-2">
                     WhatsApp / Phone *
                   </label>
                   <input
+                    id="enquiry-phone"
                     type="tel"
                     required
                     placeholder="+977 98XXXXXXXX"
@@ -254,10 +277,11 @@ ${formData.message ? `Message: ${formData.message}` : "I would like to inquire a
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-xs font-medium uppercase tracking-wider text-box-light/80 mb-2">
+                  <label htmlFor="enquiry-email" className="block text-xs font-medium uppercase tracking-wider text-box-light/80 mb-2">
                     Email Address
                   </label>
                   <input
+                    id="enquiry-email"
                     type="email"
                     placeholder="you@domain.com"
                     value={formData.email}
@@ -268,10 +292,11 @@ ${formData.message ? `Message: ${formData.message}` : "I would like to inquire a
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium uppercase tracking-wider text-box-light/80 mb-2">
+                  <label htmlFor="enquiry-interest" className="block text-xs font-medium uppercase tracking-wider text-box-light/80 mb-2">
                     Product or Interest
                   </label>
                   <select
+                    id="enquiry-interest"
                     value={formData.productInterest}
                     onChange={(e) =>
                       setFormData({
@@ -281,36 +306,21 @@ ${formData.message ? `Message: ${formData.message}` : "I would like to inquire a
                     }
                     className="w-full rounded-lg bg-bg/80 border border-white/10 px-4 py-3 text-sm text-box-light focus:ring-1 focus:ring-amber-400 focus:outline-none transition-colors"
                   >
-                    <option value="Undecided / Recommendation">
-                      Undecided / Recommendation
-                    </option>
-                    <option value="Manaslu Extrait de Parfum">
-                      Manaslu Extrait de Parfum
-                    </option>
-                    <option value="Mayur Extrait de Parfum">
-                      Mayur Extrait de Parfum
-                    </option>
-                    <option value="Durbar Extrait de Parfum">
-                      Durbar Extrait de Parfum
-                    </option>
-                    <option value="Sample Discovery Sprays">
-                      Sample Discovery Sprays
-                    </option>
-                    <option value="Corporate / Bespoke Wedding Gifting">
-                      Corporate / Bespoke Wedding Gifting
-                    </option>
-                    <option value="Order Status Inquiry">
-                      Order Status Inquiry
-                    </option>
+                    {interestOptions.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-box-light/80 mb-2">
+                <label htmlFor="enquiry-message" className="block text-xs font-medium uppercase tracking-wider text-box-light/80 mb-2">
                   Your Message / Notes
                 </label>
                 <textarea
+                    id="enquiry-message"
                   rows={4}
                   placeholder="Tell us what scent profile you enjoy, delivery address details, or specific questions..."
                   value={formData.message}
@@ -323,13 +333,17 @@ ${formData.message ? `Message: ${formData.message}` : "I would like to inquire a
 
               <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
                 <button
-                  type="button"
-                  onClick={handleWhatsAppSend}
+                  type="submit"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-enquiry hover:bg-[#20ba59] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-[#0b221d] transition-colors shadow-md"
                 >
                   <FaWhatsapp className="text-base" />
                   <span>Inquire via WhatsApp</span>
                 </button>
+                {sent && (
+                  <p role="status" className="text-xs text-box-light/70">
+                    Thank you — we have your details. Finish sending on WhatsApp.
+                  </p>
+                )}
               </div>
             </form>
           </div>
@@ -403,27 +417,16 @@ ${formData.message ? `Message: ${formData.message}` : "I would like to inquire a
               </p>
 
               <div className="grid grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  onClick={() => onNavigate && onNavigate("manaslu")}
-                  className="rounded-lg bg-box-dark text-white px-3 py-2 text-[11px] font-bold uppercase tracking-wider hover:bg-black transition-colors"
-                >
-                  Manaslu
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate && onNavigate("mayur")}
-                  className="rounded-lg bg-box-dark text-white px-3 py-2 text-[11px] font-bold uppercase tracking-wider hover:bg-black transition-colors"
-                >
-                  Mayur
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate && onNavigate("durbar")}
-                  className="rounded-lg bg-box-dark text-white px-3 py-2 text-[11px] font-bold uppercase tracking-wider hover:bg-black transition-colors"
-                >
-                  Durbar
-                </button>
+                {products.map((p) => (
+                  <button
+                    key={p.slug}
+                    type="button"
+                    onClick={() => onNavigate && onNavigate(p.slug)}
+                    className="rounded-lg bg-box-dark text-white px-3 py-2 text-[11px] font-bold uppercase tracking-wider hover:bg-black transition-colors"
+                  >
+                    {p.name}
+                  </button>
+                ))}
               </div>
             </div>
           </div>
